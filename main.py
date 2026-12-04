@@ -146,7 +146,10 @@ def load_weights():
 def predict_proba(g, w):
     """P(breakout) for one eligible game. Games with no nonzero day get
     P = 0: nothing in the snapshot can speak for them."""
-    dv = g["daily_visits"]
+    # Tolerate a game without daily_visits (the schema already varies:
+    # ex1 drops creator and shortens the series): it scores P = 0
+    # instead of crashing the whole case on a KeyError.
+    dv = g.get("daily_visits") or []
     if not dv or not any(x > 0 for x in dv):
         return 0.0
     feats = build_features(g)
